@@ -93,7 +93,8 @@ data-original-title="Back To List" class="btn btn-outline-primary mr-1 mb-1 wave
 
                             <div class="mb-3 col-4">
                                 <label for="event_name"> Event Name</label>
-                                <input type="text" name="event_name" id="event_name" class="form-control" required
+                                <input value="{{ old('event_name') }}" type="text" name="event_name" id="event_name"
+                                    class="form-control" required
                                     data-validation-required-message='This field is required'>
                                 @error('event_name')
                                 <div class="alert alert-danger">
@@ -142,9 +143,8 @@ data-original-title="Back To List" class="btn btn-outline-primary mr-1 mb-1 wave
                                 <label for="eventYear">Select Year</label>
                                 <select class="form-control form-select" aria-label="Default select example"
                                     name="event_year" id="eventYear">
-                                    @for ($i =2000; $i <=2099; $i++) <option value="{{  $i }}">
-                                        {{  $i }}
-                                        </option>
+                                    @for ($i = 2020; $i <=date('Y')+1; $i++) <option value="{{ $i }}"
+                                        {{ (date('Y')==$i)?'selected':''}}>{{ $i }}</option>
                                         @endfor
 
                                 </select>

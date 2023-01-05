@@ -27,13 +27,13 @@ class EventImport implements ToModel, WithHeadingRow, WithBatchInserts, WithChun
         $chunkOffset = $this->getChunkOffset();
         // dd($this->FormData, $row);
         return new Event([
-            'first_name' => $row['first_name'],
-            'last_name' => $row['last_name'],
-            'address_line_1' => $row['address_line_1'],
-            'city' => $row['city'],
-            'state' => $row['state'],
-            'zip_code' => $row['zip_code'],
-            'carrier_route' => $row['carrier_route'],
+            'first_name' => $row['first_name'] ?? $row['customer_first_name'] ?? null,
+            'last_name' => $row['last_name'] ?? $row['customer_last_name'] ?? null,
+            'address_line_1' => $row['address_line_1'] ?? $row['customer_address'] ?? null,
+            'city' => $row['city'] ?? null,
+            'state' => $row['state'] ?? $row['customer_state'] ?? null,
+            'zip_code' => $row['zip_code'] ?? null,
+            'carrier_route' => $row['carrier_route'] ?? null,
             'vehicle' => $row['vehicle'] ?? null,
             'vehicle_make' => $row['vehicle_make'] ?? null,
             'vehicle_model' => $row['vehicle_model'] ?? null,

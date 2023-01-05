@@ -26,7 +26,7 @@ class CustomerController extends Controller
             //dd(17);
             Validator::make($request->all(), [
 
-                'file' => 'required|mimes:xlsx, xls,csv',
+                'file' => 'required|mimes:xlsx, xls, csv',
             ], [
                 'file.mimes' => 'Only excel file allow to import.',
             ])->validate();
@@ -47,7 +47,7 @@ class CustomerController extends Controller
                 'event_name' => 'required',
                 'event_month' => 'required',
                 'event_year' => 'required',
-                'file' => 'required|mimes:xlsx, xls,csv',
+                'file' => 'required|mimes:csv,txt,xls,xlsx',
             ], [
                 'file.mimes' => 'Only excel file allow to import.',
             ])->validate();
