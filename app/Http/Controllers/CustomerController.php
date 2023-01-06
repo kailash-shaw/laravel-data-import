@@ -194,4 +194,13 @@ class CustomerController extends Controller
         }
         return view('excel-import.report_pie_chart', compact('report', 'total'));
     }
+
+
+    public function updateCustomerReport()
+    {
+        $update
+            = DB::statement("UPDATE customers SET `brainsell_marketing` = 1 WHERE `customer_address` =( SELECT DISTINCT events.address_line_1 FROM events WHERE customers.customer_address = events.address_line_1 )");
+
+        return back()->with('success', 'Customer data synchronization successfully!');
+    }
 }

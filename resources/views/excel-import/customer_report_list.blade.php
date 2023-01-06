@@ -38,7 +38,7 @@ Customer List
 </div>
 <div class="content-header-right text-md-right col-md-3 col-12 d-md-block d-none">
     <div class="form-group breadcrum-right">
-        <a href="{{ route('admin.customerReport') }}" data-toggle="tooltip" data-placement="top"
+        <a href="{{ route('admin.reportBarChart') }}" data-toggle="tooltip" data-placement="top"
             data-original-title=" View Report Graph" class="btn btn-outline-primary mr-1 mb-1 waves-effect waves-light">
             {{-- <i class="fa fa-plus"></i> --}}
 

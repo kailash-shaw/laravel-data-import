@@ -74,6 +74,7 @@ Route::group(['as' => 'admin.'], function () {
         // Route::get('/', 'index');
         Route::match(['post', 'get'], 'customer-import', 'customerImport')->name('customerImport');
         Route::match(['post', 'get'], 'campaign-import', 'eventImport')->name('eventImport');
+        Route::match(['post', 'get'], 'update-customer-report', 'updateCustomerReport')->name('updateCustomerReport');
         Route::match(['post', 'get'], 'customer-list', 'customerList')->name('customerList');
         Route::match(['post', 'get'], 'report-list', 'customerReportList')->name('customerReportList');
         Route::match(['post', 'get'], 'report-bar-chart', 'reportBarChart')->name('reportBarChart');

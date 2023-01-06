@@ -28,7 +28,15 @@
          </a>
      </li>
 
+
+
      <li class=" navigation-header"><span>Reports</span>
+     </li>
+     <li class=" nav-item {{ mainMenuActive('admin/update-customer-report') }}">
+         <a href="{{ route('admin.updateCustomerReport') }}">
+             <i class="feather icon-mail"></i>
+             <span class="menu-title">Update Report</span>
+         </a>
      </li>
 
      <li class=" nav-item {{ mainMenuActive('admin/report-list') }}">
