@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 use Excel;
 use DB;
+use PDF;
 
 class CustomerController extends Controller
 {
@@ -26,7 +27,7 @@ class CustomerController extends Controller
             //dd(17);
             Validator::make($request->all(), [
 
-                'file' => 'required|mimes:xlsx, xls, csv',
+                'file' => 'required|mimes:csv,txt,xls,xlsx',
             ], [
                 'file.mimes' => 'Only excel file allow to import.',
             ])->validate();
@@ -131,10 +132,53 @@ class CustomerController extends Controller
         return view('excel-import.customer_report_list', compact('report'));
     }
 
+    public function downloadReportList(Request $request)
+    {
+        $date = date('Y');
+        if ($request->has('date')) {
+            $date = $request->input('date');
+        }
+
+        $data = [];
+
+        $report = DB::table('customers')
+            ->groupByRaw('month_name')
+            ->orderBy('month_number')
+            ->selectRaw("MONTH(last_invoice_date) AS month_number, MONTHNAME( STR_TO_DATE(MONTH(last_invoice_date), '%m') ) AS month_name, COUNT(*) AS total, SUM(brainsell_marketing = 0) AS other_users, SUM(brainsell_marketing = 1) AS campaign_users")
+            ->whereRaw("year(last_invoice_date)='$date'")
+            ->get();
+
+        view()->share(['report' => $report, 'date' => $date]);
+        //return view('excel-import.download_report_list');
+        $pdf = PDF::loadView('excel-import.download_report_list')->setOptions(['defaultFont' => 'sans-serif']);
+        // download PDF file with download method
+        return $pdf->download('pdf_file.pdf');
+    }
+
     public function reportBarChart(Request $request)
     {
-        // $sql = "SELECT MONTH(last_invoice_date) AS month_number, MONTHNAME( STR_TO_DATE(MONTH(last_invoice_date), '%m') ) AS month_name, COUNT(*) AS total, SUM(brainsell_marketing = 0) AS other_users, SUM(brainsell_marketing = 1) AS campaign_users FROM customers where year(last_invoice_date)='2022' GROUP BY MONTH(last_invoice_date) ORDER BY month_number";
-        // $report = DB::select(DB::raw($sql));
+        $date = date('Y');
+        if ($request->has('date')) {
+            $date = $request->input('date');
+        }
+
+        $data = DB::table('customers')
+            ->groupByRaw('month_name')
+            ->orderBy('month_number')
+            ->selectRaw("MONTH(last_invoice_date) AS month_number, MONTHNAME( STR_TO_DATE(MONTH(last_invoice_date), '%m') ) AS month_name, COUNT(*) AS total, SUM(brainsell_marketing = 0) AS other_users, SUM(brainsell_marketing = 1) AS campaign_users")
+            ->whereRaw("year(last_invoice_date)='$date'")
+            ->get();
+        $total = count($data);
+        $report = [];
+        $report[] =
+            ['Month', 'Total User', 'Campaign User', 'Other Source'];
+        foreach ($data as $key => $value) {
+            $report[] = [$value->month_name, (int)$value->total, (int)$value->campaign_users, (int)$value->other_users];
+        }
+        return view('excel-import.report_bar_chart', compact('report', 'total'));
+    }
+    public function downloadReportBarChart(Request $request)
+    {
 
         $date = date('Y');
         if ($request->has('date')) {
@@ -156,10 +200,28 @@ class CustomerController extends Controller
         }
 
 
+        view()->share(['report' => $report, 'total' => $total, 'date' => $date]);
 
+        return view('excel-import.download_report_bar_chart');
+        /*$pdf = PDF::loadView('excel-import.download_report_bar_chart')
+            ->setPaper('a4', 'landscape')
+            ->setOptions([
+                'defaultFont' => 'sans-serif',
+                'isJavascriptEnabled' => true,
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true
+            ]);*/
+        $pdf = PDF::loadView('excel-import.download_report_bar_chart')
+            ->setPaper('a4', 'landscape')
+            ->setOptions([
+                'defaultFont' => 'sans-serif',
+                'isJavascriptEnabled' => true,
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true
+            ]);
 
-        // dd($report);
-        return view('excel-import.report_bar_chart', compact('report', 'total'));
+        // download PDF file with download method
+        return $pdf->download('pdf_file.pdf');
     }
 
     public function reportPieChart(Request $request)
@@ -195,12 +257,72 @@ class CustomerController extends Controller
         return view('excel-import.report_pie_chart', compact('report', 'total'));
     }
 
+    public function downloadReportPieChart(Request $request)
+    {
+        $year = date('Y');
+        if ($request->has('year')) {
+            $year = $request->input('year');
+        }
+        $month = date('F');
+        // dd($month);
+        if ($request->has('month')) {
+            $month = $request->input('month');
+        }
+
+        $data = DB::table('customers')
+            ->groupByRaw('month_name')
+            ->orderBy('month_number')
+            ->selectRaw("MONTH(last_invoice_date) AS month_number, MONTHNAME( STR_TO_DATE(MONTH(last_invoice_date), '%m') ) AS month_name, COUNT(*) AS total, SUM(brainsell_marketing = 0) AS other_users, SUM(brainsell_marketing = 1) AS campaign_users")
+            ->whereRaw("year(last_invoice_date)='$year' AND MONTHNAME(STR_TO_DATE(MONTH(last_invoice_date),'%m') )='$month'")
+            ->get();
+
+
+        $total = count($data);
+        $report = [];
+        $report[] =
+            // ['Total', 'Per Month'];
+            ['Total', 'Per Month'];
+        foreach ($data as $key => $value) {
+            // $report[] = ['Total Users', (int)$value->total];
+            $report[] = ['Brainsell Campaign Users', (int)$value->campaign_users];
+            $report[] = ['Other Source Users', (int)$value->other_users];
+        }
+        return view('excel-import.download_report_pie_chart', compact('report', 'total', 'year', 'month'));
+    }
+
 
     public function updateCustomerReport()
     {
         $update
-            = DB::statement("UPDATE customers SET `brainsell_marketing` = 1 WHERE `customer_address` =( SELECT DISTINCT events.address_line_1 FROM events WHERE customers.customer_address = events.address_line_1 )");
+            = DB::statement("UPDATE customers SET `brainsell_marketing` = 1 WHERE `customer_address` =( SELECT DISTINCT EVENTS .address_line_1 FROM EVENTS WHERE customers.customer_address = EVENTS.address_line_1 and EVENTS.address_line_1 is not null )");
 
         return back()->with('success', 'Customer data synchronization successfully!');
+    }
+
+    public function carrierRoute(request $request)
+    {
+
+        if ($request->has('update')) {
+            $update
+                = DB::statement("Update customers set customers.`carrier_route` = (select events.carrier_route from events where customers.customer_address = events.address_line_1 limit 1 )");
+
+            return back()->with('success', 'Customer carrie route synchronization successfully!');
+        }
+        $date = date('Y');
+        if ($request->has('date')) {
+            $date = $request->input('date');
+        }
+        // dd();
+        $report = DB::table('customers')
+            ->groupByRaw('carrier_route')
+            ->orderBy('month_number')
+            ->selectRaw("COUNT(*) AS total,`carrier_route`,MONTH(last_invoice_date) AS month_number, MONTHNAME( STR_TO_DATE(MONTH(last_invoice_date), '%m') ) AS month_name")
+            ->whereRaw("year(last_invoice_date)='$date' and carrier_route is not null")
+            ->get();
+
+        // SELECT COUNT(*) AS total,`carrier_route`, MONTH(last_invoice_date) AS month_number, MONTHNAME( STR_TO_DATE(MONTH(last_invoice_date), '%m') ) AS month_name FROM `customers` where year(last_invoice_date)='2022' and carrier_route is not null GROUP by carrier_route order by month_number
+
+        // dd($report);
+        return view('excel-import.carrier_route', compact('report'));
     }
 }

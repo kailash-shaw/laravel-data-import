@@ -57,6 +57,12 @@
              <span class="menu-title">Pie Chart</span>
          </a>
      </li>
+     <li class=" nav-item {{ mainMenuActive('admin/carrier-route-list') }}">
+         <a href="{{ route('admin.carrierRoute') }}">
+             <i class="feather icon-mail"></i>
+             <span class="menu-title">Carrier Route</span>
+         </a>
+     </li>
 
 
      <li class=" navigation-header"><span>Profile Management</span>

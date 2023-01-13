@@ -21,6 +21,12 @@ class CustomerImport implements ToModel, WithHeadingRow, WithBatchInserts, WithC
         $currentRowNumber = $this->getRowNumber();
         $chunkOffset = $this->getChunkOffset();
 
+
+        $last_invoice_date = $row['last_invoice_date'] ?? $row['invoice_date'] ?? date('Y-m-d');
+        if ($last_invoice_date != '') {
+            $last_invoice_date = date('Y-m-d', strtotime($last_invoice_date));
+        }
+
         return new Customer([
             'customer_first_name' => $row['customer_first_name'] ?? null,
             'customer_last_name' => $row['customer_last_name'] ?? null,
@@ -34,7 +40,7 @@ class CustomerImport implements ToModel, WithHeadingRow, WithBatchInserts, WithC
             'vehicle_model' => $row['vehicle_model'] ?? null,
             'promo_codes' => $row['promo_codes'] ?? null,
             'promo_descriptions' => $row['promo_descriptions'] ?? null,
-            'last_invoice_date' => $row['last_invoice_date'] != '' ? date('Y-m-d', strtotime($row['last_invoice_date'])) : date('Y-m-d'),
+            'last_invoice_date' =>  $last_invoice_date,
             'status' => 1,
 
         ]);

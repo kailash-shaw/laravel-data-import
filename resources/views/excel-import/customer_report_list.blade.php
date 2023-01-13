@@ -17,14 +17,23 @@ Customer List
 @section('pageCss')
 <link rel="stylesheet" type="text/css"
     href="{{asset('public/admin')}}/app-assets/vendors/css/tables/datatable/datatables.min.css">
+
+<style>
+    tr.total-tr {
+        background-color: lightgoldenrodyellow;
+        font-size: 25px;
+        font-weight: 900;
+    }
+
+</style>
 @endsection
 <!---:- page css end -:--->
 
 @section('breadCrumbs')
-<div class="content-header-left col-md-9 col-12 mb-2">
+<div class="content-header-left col-md-6 col-12 mb-2">
     <div class="row breadcrumbs-top">
         <div class="col-12">
-            <h2 class="content-header-title float-left mb-0">Customer Management</h2>
+            <h2 class="content-header-title float-left mb-0">Report Data</h2>
             <div class="breadcrumb-wrapper col-12">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a>
@@ -36,12 +45,16 @@ Customer List
         </div>
     </div>
 </div>
-<div class="content-header-right text-md-right col-md-3 col-12 d-md-block d-none">
+<div class="content-header-right text-md-right col-md-6 col-12 d-md-block d-none">
     <div class="form-group breadcrum-right">
+        <a href="{{ route('admin.downloadReportList') }}{{ app('request')->has('date')?'?date='.app('request')->input('date'):'' }}"
+            data-toggle="tooltip" data-placement="top" data-original-title="Download Report"
+            class="btn btn-outline-primary mr-1 mb-1 waves-effect waves-light">
+            Download Report
+        </a>
+
         <a href="{{ route('admin.reportBarChart') }}" data-toggle="tooltip" data-placement="top"
             data-original-title=" View Report Graph" class="btn btn-outline-primary mr-1 mb-1 waves-effect waves-light">
-            {{-- <i class="fa fa-plus"></i> --}}
-
             View Report Graph
         </a>
     </div>
@@ -87,9 +100,9 @@ Customer List
                                 <thead>
                                     <tr>
                                         <th>SL#</th>
-                                        <th>Month,Year</th>
+                                        <th>Month</th>
                                         <th>Total Customers</th>
-                                        <th>Brainsell Campaign Customers</th>
+                                        <th>BrainSell Campaign Customers</th>
                                         <th>Other Channels</th>
 
 
@@ -107,20 +120,22 @@ Customer List
                                         <td> {{ $item->month_name }}</td>
                                         <td>
                                             {{ $item->total }}
+
                                             @php
                                             $totalCount+=(int)$item->total;
                                             @endphp
                                         </td>
                                         <td>
                                             {{ $item->campaign_users }}
-
+                                            ( {{ round((($item->campaign_users)/$item->total) *100),2}}%)
                                             @php
                                             $camUser+=(int)$item->campaign_users;
                                             @endphp
                                         </td>
                                         <td>
                                             {{ $item->other_users }}
-
+                                            (
+                                            {{ round((($item->other_users)/$item->total) *100),2}}%)
                                             @php
                                             $orther+=(int)$item->other_users;
                                             @endphp
@@ -134,12 +149,14 @@ Customer List
                                 </tbody>
                                 @if (count($report))
                                 <tfoot>
-                                    <tr>
+                                    <tr class="total-tr">
                                         <td></td>
                                         <td>Total</td>
                                         <td>{{ $totalCount }}</td>
-                                        <td>{{ $camUser }}</td>
-                                        <td>{{ $orther }}</td>
+                                        <td>
+                                            {{ $camUser }} ( {{ round((($camUser)/$totalCount) *100),2}}%)
+                                        </td>
+                                        <td>{{ $orther }} ( {{ round((($orther)/$totalCount) *100),2}}%)</td>
 
                                     </tr>
                                 </tfoot>

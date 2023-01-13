@@ -77,7 +77,11 @@ Route::group(['as' => 'admin.'], function () {
         Route::match(['post', 'get'], 'update-customer-report', 'updateCustomerReport')->name('updateCustomerReport');
         Route::match(['post', 'get'], 'customer-list', 'customerList')->name('customerList');
         Route::match(['post', 'get'], 'report-list', 'customerReportList')->name('customerReportList');
+        Route::match(['post', 'get'], 'download-report-list', 'downloadReportList')->name('downloadReportList');
         Route::match(['post', 'get'], 'report-bar-chart', 'reportBarChart')->name('reportBarChart');
+        Route::match(['post', 'get'], 'download-report-bar-chart', 'downloadReportBarChart')->name('downloadReportBarChart');
         Route::match(['post', 'get'], 'report-pie-chart', 'reportPieChart')->name('reportPieChart');
+        Route::match(['post', 'get'], 'download-report-pie-chart', 'downloadReportPieChart')->name('downloadReportPieChart');
+        Route::match(['post', 'get'], 'carrier-route-list', 'carrierRoute')->name('carrierRoute');
     });
 });

@@ -45,6 +45,22 @@ Customer {{ isset($data)?'Edit':'Add New' }}
         </div>
     </div>
 </div>
+
+
+<div class="content-header-right text-md-right col-md-6 col-12 d-md-block d-none">
+    <div class="form-group breadcrum-right">
+        <a target="_blank"
+            href="{{ route('admin.downloadReportPieChart') }}{{ app('request')->has('year')?'?year='.app('request')->input('year'):'' }}{{ app('request')->has('month')?'&month='.app('request')->input('month'):'' }}"
+            data-toggle="tooltip" data-placement="top" data-original-title="Download Report"
+            class="btn btn-outline-primary mr-1 mb-1 waves-effect waves-light">
+            Download Report
+        </a>
+
+
+    </div>
+</div>
+
+
 @endsection
 <!---:- body content begin -:--->
 @section('bodyContent')
