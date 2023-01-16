@@ -36,14 +36,15 @@ Customer List
         </div>
     </div>
 </div>
-{{-- <div class="content-header-right text-md-right col-md-3 col-12 d-md-block d-none">
+<div class="content-header-right text-md-right col-md-6 col-12 d-md-block d-none">
     <div class="form-group breadcrum-right">
-        <a href="{{ route('admin.banner.create') }}" data-toggle="tooltip" data-placement="top"
-data-original-title="Add New" class="btn btn-outline-primary mr-1 mb-1 waves-effect waves-light">
-<i class="fa fa-plus"></i>
-</a>
+        <a href="{{ route('admin.carrierRoute') }}{{ app('request')->has('date')?'?update=true&date='.app('request')->input('date'):'?update=true' }}"
+            data-toggle="tooltip" data-placement="top" data-original-title="Download Report"
+            class="btn btn-outline-primary mr-1 mb-1 waves-effect waves-light">
+            Update Report
+        </a>
+    </div>
 </div>
-</div> --}}
 
 @endsection
 
@@ -55,7 +56,7 @@ data-original-title="Add New" class="btn btn-outline-primary mr-1 mb-1 waves-eff
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <form class="form-inline" action="{{ route('admin.customerReportList') }}" method="GET">
+                    <form class="form-inline" action="{{ route('admin.carrierRoute') }}" method="GET">
                         <div class="form-group">
                             <label for="email">Select Date: </label>
                             <select name="date" id="date" class="form-control m-1">
@@ -87,25 +88,25 @@ data-original-title="Add New" class="btn btn-outline-primary mr-1 mb-1 waves-eff
 
                                     </tr>
                                 </thead>
-                                <>
-                                    @forelse ($report as $key=>$item)
-                                    <tr>
-                                        <td> {{ $key+1}}</td>
-                                        <td> {{ $item->carrier_route }}</td>
-                                        <td>
-                                            {{ $item->month_name }}
-                                        </td>
-                                        <td>
-                                            {{ $item->total }}
-                                        </td>
-                                    </tr>
-                                    @empty
-                                    <tr>
-                                        <td> No data found.</td>
-                                    </tr>
-                                    @endforelse
 
-                                    </tbody>
+                                @forelse ($report as $key=>$item)
+                                <tr>
+                                    <td> {{ $key+1}}</td>
+                                    <td> {{ $item->carrier_route }}</td>
+                                    <td>
+                                        {{ $item->month_name }}
+                                    </td>
+                                    <td>
+                                        {{ $item->total }}
+                                    </td>
+                                </tr>
+                                @empty
+                                <tr>
+                                    <td> No data found.</td>
+                                </tr>
+                                @endforelse
+
+                                </tbody>
                             </table>
                         </div>
                     </div>

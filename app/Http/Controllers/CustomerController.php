@@ -148,6 +148,9 @@ class CustomerController extends Controller
             ->whereRaw("year(last_invoice_date)='$date'")
             ->get();
 
+        if (count($report) == 0) {
+            return back()->with('success', 'Data Not Found!');
+        }
         view()->share(['report' => $report, 'date' => $date]);
         //return view('excel-import.download_report_list');
         $pdf = PDF::loadView('excel-import.download_report_list')->setOptions(['defaultFont' => 'sans-serif']);
@@ -200,6 +203,13 @@ class CustomerController extends Controller
         }
 
 
+        if (count($report) == 1) {
+            return back()->with('toast', [
+                'type' => 'success',
+                'title' => 'success',
+                'msg' => 'Data not found',
+            ]);
+        }
         view()->share(['report' => $report, 'total' => $total, 'date' => $date]);
 
         return view('excel-import.download_report_bar_chart');
@@ -210,18 +220,8 @@ class CustomerController extends Controller
                 'isJavascriptEnabled' => true,
                 'isHtml5ParserEnabled' => true,
                 'isRemoteEnabled' => true
-            ]);*/
-        $pdf = PDF::loadView('excel-import.download_report_bar_chart')
-            ->setPaper('a4', 'landscape')
-            ->setOptions([
-                'defaultFont' => 'sans-serif',
-                'isJavascriptEnabled' => true,
-                'isHtml5ParserEnabled' => true,
-                'isRemoteEnabled' => true
             ]);
-
-        // download PDF file with download method
-        return $pdf->download('pdf_file.pdf');
+        return $pdf->download('pdf_file.pdf');*/
     }
 
     public function reportPieChart(Request $request)
@@ -287,6 +287,14 @@ class CustomerController extends Controller
             $report[] = ['Brainsell Campaign Users', (int)$value->campaign_users];
             $report[] = ['Other Source Users', (int)$value->other_users];
         }
+
+        if (count($report) == 0) {
+            return back()->with('toast', [
+                'type' => 'success',
+                'title' => 'success',
+                'msg' => 'Data not found',
+            ]);
+        }
         return view('excel-import.download_report_pie_chart', compact('report', 'total', 'year', 'month'));
     }
 
@@ -294,24 +302,34 @@ class CustomerController extends Controller
     public function updateCustomerReport()
     {
         $update
-            = DB::statement("UPDATE customers SET `brainsell_marketing` = 1 WHERE `customer_address` =( SELECT DISTINCT EVENTS .address_line_1 FROM EVENTS WHERE customers.customer_address = EVENTS.address_line_1 and EVENTS.address_line_1 is not null )");
+            = DB::statement("UPDATE customers SET `brainsell_marketing` = 1 WHERE `customer_address` =( SELECT DISTINCT events.address_line_1 FROM events WHERE customers.customer_address = events.address_line_1 and events.address_line_1 is not null )");
 
-        return back()->with('success', 'Customer data synchronization successfully!');
+        return back()->with('toast', [
+            'type' => 'success',
+            'title' => 'success',
+            'msg' => 'Customer data synchronization successfully!',
+        ]);
     }
 
     public function carrierRoute(request $request)
     {
 
-        if ($request->has('update')) {
-            $update
-                = DB::statement("Update customers set customers.`carrier_route` = (select events.carrier_route from events where customers.customer_address = events.address_line_1 limit 1 )");
-
-            return back()->with('success', 'Customer carrie route synchronization successfully!');
-        }
         $date = date('Y');
         if ($request->has('date')) {
             $date = $request->input('date');
         }
+
+        if ($request->has('update')) {
+            $update
+                = DB::statement("Update customers set customers.`carrier_route` = (select events.carrier_route from events where customers.customer_address = events.address_line_1 limit 1 )");
+
+            return back()->with('toast', [
+                'type' => 'success',
+                'title' => 'success',
+                'msg' => 'Customer carrie route synchronization successfully!',
+            ]);
+        }
+
         // dd();
         $report = DB::table('customers')
             ->groupByRaw('carrier_route')

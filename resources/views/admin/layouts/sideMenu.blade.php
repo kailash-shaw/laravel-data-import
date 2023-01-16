@@ -35,7 +35,7 @@
      <li class=" nav-item {{ mainMenuActive('admin/update-customer-report') }}">
          <a href="{{ route('admin.updateCustomerReport') }}">
              <i class="feather icon-mail"></i>
-             <span class="menu-title">Update Report</span>
+             <span class="menu-title">Update Customer Report</span>
          </a>
      </li>
 
@@ -57,6 +57,8 @@
              <span class="menu-title">Pie Chart</span>
          </a>
      </li>
+
+
      <li class=" nav-item {{ mainMenuActive('admin/carrier-route-list') }}">
          <a href="{{ route('admin.carrierRoute') }}">
              <i class="feather icon-mail"></i>

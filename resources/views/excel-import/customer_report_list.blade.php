@@ -45,6 +45,8 @@ Customer List
         </div>
     </div>
 </div>
+@if (count($report)>0)
+
 <div class="content-header-right text-md-right col-md-6 col-12 d-md-block d-none">
     <div class="form-group breadcrum-right">
         <a href="{{ route('admin.downloadReportList') }}{{ app('request')->has('date')?'?date='.app('request')->input('date'):'' }}"
@@ -59,6 +61,7 @@ Customer List
         </a>
     </div>
 </div>
+@endif
 
 @endsection
 
@@ -122,22 +125,22 @@ Customer List
                                             {{ $item->total }}
 
                                             @php
-                                            $totalCount+=(int)$item->total;
+                                            $totalCount+=floatval($item->total);
                                             @endphp
                                         </td>
                                         <td>
                                             {{ $item->campaign_users }}
-                                            ( {{ round((($item->campaign_users)/$item->total) *100),2}}%)
+                                            ( {{ round((($item->campaign_users)/$item->total) *100,2)}}%)
                                             @php
-                                            $camUser+=(int)$item->campaign_users;
+                                            $camUser+=floatval($item->campaign_users);
                                             @endphp
                                         </td>
                                         <td>
                                             {{ $item->other_users }}
                                             (
-                                            {{ round((($item->other_users)/$item->total) *100),2}}%)
+                                            {{ round((($item->other_users)/$item->total) *100,2)}}%)
                                             @php
-                                            $orther+=(int)$item->other_users;
+                                            $orther+=floatval($item->other_users);
                                             @endphp
                                         </td>
                                     </tr>
@@ -154,9 +157,9 @@ Customer List
                                         <td>Total</td>
                                         <td>{{ $totalCount }}</td>
                                         <td>
-                                            {{ $camUser }} ( {{ round((($camUser)/$totalCount) *100),2}}%)
+                                            {{ $camUser }} ( {{ round((($camUser)/$totalCount) *100,2)}}%)
                                         </td>
-                                        <td>{{ $orther }} ( {{ round((($orther)/$totalCount) *100),2}}%)</td>
+                                        <td>{{ $orther }} ( {{ round((($orther)/$totalCount) *100,2)}}%)</td>
 
                                     </tr>
                                 </tfoot>

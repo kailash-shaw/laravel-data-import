@@ -70,23 +70,23 @@ Customer List
                                         <td>
                                             {{ $item->total }}
                                             @php
-                                            $totalCount+=(int)$item->total;
+                                            $totalCount+=floatval($item->total);
                                             @endphp
                                         </td>
                                         <td>
                                             {{ $item->campaign_users }}
 
-                                            ({{ round((($item->campaign_users)/$item->total) *100),2}}%)
+                                            ({{ round((($item->campaign_users)/$item->total) *100,2)}}%)
 
                                             @php
-                                            $camUser+=(int)$item->campaign_users;
+                                            $camUser+=floatval($item->campaign_users);
                                             @endphp
                                         </td>
                                         <td>
                                             {{ $item->other_users }}
-                                            ( {{ round((($item->other_users)/$item->total) *100),2}}%)
+                                            ( {{ round((($item->other_users)/$item->total) *100,2)}}%)
                                             @php
-                                            $orther+=(int)$item->other_users;
+                                            $orther+=floatval($item->other_users);
                                             @endphp
                                         </td>
                                     </tr>
@@ -103,9 +103,9 @@ Customer List
                                         <td>Total</td>
                                         <td>{{ $totalCount }}</td>
                                         <td>
-                                            {{ $camUser }} ( {{ round((($camUser)/$totalCount) *100),2}}%)
+                                            {{ $camUser }} ( {{ round((($camUser)/$totalCount) *100,2)}}%)
                                         </td>
-                                        <td>{{ $orther }} ( {{ round((($orther)/$totalCount) *100),2}}%)
+                                        <td>{{ $orther }} ( {{ round((($orther)/$totalCount) *100,2)}}%)
                                         </td>
 
                                     </tr>
