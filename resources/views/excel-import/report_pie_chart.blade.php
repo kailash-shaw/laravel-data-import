@@ -46,7 +46,7 @@ Customer {{ isset($data)?'Edit':'Add New' }}
     </div>
 </div>
 
-
+@if ($total>0)
 <div class="content-header-right text-md-right col-md-6 col-12 d-md-block d-none">
     <div class="form-group breadcrum-right">
         <a target="_blank"
@@ -59,7 +59,7 @@ Customer {{ isset($data)?'Edit':'Add New' }}
 
     </div>
 </div>
-
+@endif
 
 @endsection
 <!---:- body content begin -:--->
